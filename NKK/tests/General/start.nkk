@@ -1,0 +1,19 @@
+<NKK>
+
+$Project:{
+    Name: NKK
+    Developer: XLK
+    Version: 0.1.0
+    License: XLK 99.9/Charlie
+}
+
+$Languages:{
+    Primary: Go
+}
+
+$Rules:{
+    / No unnecessary dependencies.
+    / Maintain a lightweight architecture.
+}
+
+</NKK>

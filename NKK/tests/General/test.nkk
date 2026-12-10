@@ -1,0 +1,25 @@
+<NKK>
+
+$Project:{
+
+    Name: NKK
+    Developer: XLK
+    Version: 0.1.0
+    License: XLK 99.9/Charlie
+
+}
+
+$Languages:{
+
+    Primary: Go
+
+}
+
+$Rules:{
+
+    / Keep NKK lightweight.
+    / No external dependencies.
+
+}
+
+</NKK>

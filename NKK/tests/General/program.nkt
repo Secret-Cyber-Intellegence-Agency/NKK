@@ -1,0 +1,15 @@
+<NKT>
+
+$Name: Tests
+$Developer: XLK
+$Version: 0.1.0
+$Language: Java, C++
+$License: XLK 99.9/Charlie
+
+$Rules:
+
+    / No inline code comments.
+    / Headers and footers required.
+    / Keep all source code private.
+
+</NKT>

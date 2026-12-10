@@ -1,0 +1,28 @@
+<NKK>
+
+$Project:{
+
+    Name: NKK
+    Developer: XLK
+    Version: 0.1.0
+    License: XLK 99.9/Charlie
+
+}
+
+$Languages:{
+
+    Primary: Go
+    Secondary: JavaScript, Java, JSON
+
+}
+
+$Rules:{
+
+    / Keep NKK lightweight.
+    / No external dependencies.
+    / Code Comments are required.
+    / No forking this project as of now. K$/333493...
+
+}
+
+</NKK>
