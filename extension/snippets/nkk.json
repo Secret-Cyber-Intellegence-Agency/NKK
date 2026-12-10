@@ -1,0 +1,70 @@
+{
+    "NKK Project": {
+        "prefix": "nkk",
+        "body": [
+            "<NKK>",
+            "",
+            "\\$Project:{",
+            "",
+            "    Name: ${1:Untitled}",
+            "    Developer: ${2:Developer}",
+            "    Version: ${3:0.1.0}",
+            "    License: ${4:Undecided}",
+            "",
+            "}",
+            "",
+            "\\$Languages:{",
+            "",
+            "    Primary: ${5:Go}",
+            "",
+            "}",
+            "",
+            "\\$Rules:{",
+            "",
+            "    / ${6:Development rule}",
+            "",
+            "}",
+            "",
+            "\\$Objectives:{",
+            "",
+            "    / ${7:Project objective}",
+            "",
+            "}",
+            "",
+            "</NKK>",
+            "$0"
+        ],
+        "description": "Create a standard NKK project document."
+    },
+    "NKT Project": {
+        "prefix": "nkt",
+        "body": [
+            "<NKT>",
+            "",
+            "\\$Name: ${1:Untitled}",
+            "\\$Developer: ${2:Developer}",
+            "\\$Version: ${3:0.1.0}",
+            "\\$Language: ${4:Go}",
+            "\\$License: ${5:Undecided}",
+            "",
+            "\\$Rules:",
+            "    / ${6:Development rule}",
+            "",
+            "</NKT>",
+            "$0"
+        ],
+        "description": "Create a compact NKT project document."
+    },
+    "NKK Custom Section": {
+        "prefix": "section",
+        "body": [
+            "\\$${1:Section}:{",
+            "",
+            "    ${2:Property}: ${3:Value}",
+            "",
+            "}",
+            "$0"
+        ],
+        "description": "Create a custom NKK declaration."
+    }
+}
