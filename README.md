@@ -1,6 +1,6 @@
 # NKK — Project Assessment Format
 
-**Developed by XLK | Version 0.1.0**
+**Developed by XLK | Version 0.2.0**
 
 ![NKK](extension/resources/NKK.png)
 
