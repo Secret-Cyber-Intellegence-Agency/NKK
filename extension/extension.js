@@ -10,6 +10,7 @@
 
 const vscode = require("vscode");
 const path = require("path");
+const fs = require("fs");
 const { execFile } = require("child_process");
 
 function activate(context) {
@@ -47,6 +48,23 @@ function activate(context) {
                     `No NKK engine is bundled for ${platform}.`
                 ));
                 return;
+            }
+
+            // a .vsix packed on windows drops the +x bit, so on linux n mac the engine
+            // lands as 666 n every command dies w EACCES. just put the bit back
+            if (process.platform !== "win32") {
+
+                try {
+
+                    const mode = fs.statSync(executable).mode;
+
+                    if ((mode & 0o111) === 0) {
+                        fs.chmodSync(executable, 0o755);
+                    }
+
+                } catch (error) {
+                    // missing file gets a proper message from execFile below
+                }
             }
 
             execFile(
