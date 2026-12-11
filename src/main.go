@@ -19,10 +19,13 @@ import (
 
 const (
 	Name      = "NKK"
-	Version   = "0.1.0"
+	Version   = "0.1.1"
 	Developer = "XLK"
 	License   = "XLK 99.9 - Charlie"
 	Extension = ".nkk"
+
+	// the compact one, same spec just smaller
+	CompactExtension = ".nkt"
 )
 
 func main() {
@@ -51,6 +54,10 @@ func run(args []string) int {
 			path = args[1]
 		}
 
+		if len(args) > 2 {
+			return failure(fmt.Errorf("usage: nkk init [file.nkk|file.nkt]"))
+		}
+
 		if err := initialize(path); err != nil {
 			return failure(err)
 		}
@@ -58,7 +65,7 @@ func run(args []string) int {
 	case "read":
 
 		if len(args) != 2 {
-			return failure(fmt.Errorf("usage: nkk read <file.nkk>"))
+			return failure(fmt.Errorf("usage: nkk read <file>"))
 		}
 
 		if err := read(args[1]); err != nil {
@@ -68,9 +75,7 @@ func run(args []string) int {
 	case "validate":
 
 		if len(args) != 2 {
-			return failure(fmt.Errorf(
-				"usage: nkk validate <file.nkk>",
-			))
+			return failure(fmt.Errorf("usage: nkk validate <file>"))
 		}
 
 		if err := ValidateFile(args[1]); err != nil {
@@ -80,19 +85,51 @@ func run(args []string) int {
 	case "assess":
 
 		if len(args) != 2 {
-			return failure(fmt.Errorf(
-				"usage: nkk assess <file.nkk>",
-			))
+			return failure(fmt.Errorf("usage: nkk assess <file>"))
 		}
 
 		if err := AssessFile(args[1]); err != nil {
 			return failure(err)
 		}
 
-	case "export", "format":
-		return failure(fmt.Errorf(
-			"command '%s' is not implemented yet", args[0],
-		))
+	case "enforce":
+
+		if len(args) != 2 {
+			return failure(fmt.Errorf("usage: nkk enforce <file>"))
+		}
+
+		if err := EnforceDocumentFile(args[1]); err != nil {
+			return failure(err)
+		}
+
+	case "format":
+
+		if len(args) != 2 {
+			return failure(fmt.Errorf("usage: nkk format <file>"))
+		}
+
+		if err := FormatFile(args[1]); err != nil {
+			return failure(err)
+		}
+
+	case "export":
+
+		// destination is optional, no destination = straight to stdout
+		if len(args) < 3 || len(args) > 4 {
+			return failure(fmt.Errorf(
+				"usage: nkk export <file> <md|json|txt|nkk|nkt> [destination]",
+			))
+		}
+
+		destination := ""
+
+		if len(args) == 4 {
+			destination = args[3]
+		}
+
+		if err := ExportFile(args[1], args[2], destination); err != nil {
+			return failure(err)
+		}
 
 	default:
 		return failure(fmt.Errorf("unknown command: %s", args[0]))
@@ -116,16 +153,19 @@ func help() {
 	fmt.Println("    nkk <command> [arguments]")
 
 	fmt.Println("\nCOMMANDS")
-	fmt.Println("    init       Initialize an NKK document")
-	fmt.Println("    read       Read an NKK document")
+	fmt.Println("    init       Initialize an NKK or NKT document")
+	fmt.Println("    read       Read a document")
+	fmt.Println("    validate   Validate a document")
+	fmt.Println("    assess     Assess the project around a document")
+	fmt.Println("    enforce    Run only the $Enforce checks")
+	fmt.Println("    format     Print a document in its standard layout")
+	fmt.Println("    export     Export a document (md, json, txt, nkk, nkt)")
 	fmt.Println("    version    Display version information")
 	fmt.Println("    help       Display available commands")
 
-	fmt.Println("\nRESERVED")
-	fmt.Println("    validate   Validate an NKK document")
-	fmt.Println("    assess     Assess a project")
-	fmt.Println("    export     Export an NKK document")
-	fmt.Println("    format     Format an NKK document")
+	fmt.Println("\nFILES")
+	fmt.Println("    .nkk       Standard document")
+	fmt.Println("    .nkt       Compact document")
 
 	fmt.Println()
 }
@@ -184,6 +224,12 @@ $Assessment:{
 </NKK>
 `
 
+	// nkt already had its own template sitting in nkt.go doing nothing lol
+	if isCompact(path) {
+		template = nktTemplate
+	}
+
+	// O_EXCL so init never nukes a doc that already exists
 	file, err := os.OpenFile(
 		path,
 		os.O_WRONLY|os.O_CREATE|os.O_EXCL,
@@ -227,18 +273,30 @@ func read(path string) error {
 	return nil
 }
 
+// this used to only let .nkk thru, so every .nkt got bounced before the parser even saw it
 func checkExtension(path string) error {
 
-	if !strings.EqualFold(filepath.Ext(path), Extension) {
-		return fmt.Errorf("expected a %s file: %s", Extension, path)
+	extension := filepath.Ext(path)
+
+	if !strings.EqualFold(extension, Extension) &&
+		!strings.EqualFold(extension, CompactExtension) {
+
+		return fmt.Errorf(
+			"expected a %s or %s file: %s",
+			Extension,
+			CompactExtension,
+			path,
+		)
 	}
 
 	return nil
+}
+
+func isCompact(path string) bool {
+	return strings.EqualFold(filepath.Ext(path), CompactExtension)
 }
 
 func failure(err error) int {
 	fmt.Fprintf(os.Stderr, "[NKK ERROR] %v\n", err)
 	return 1
 }
-
-// r

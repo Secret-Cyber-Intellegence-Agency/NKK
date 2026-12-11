@@ -1,0 +1,129 @@
+# ========================================
+# NKK - Project Assessment Format
+# XLK - License & Secret Code Agency
+# ========================================
+
+# Go executables
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+
+/nkk
+/nkt
+/src/nkk
+/src/src
+
+# Build output
+/build/
+/dist/
+/bin/
+/out/
+/release/
+/releases/
+/target/
+
+# Go workspace
+go.work
+go.work.sum
+/vendor/
+
+# Testing and coverage
+coverage.out
+coverage.html
+coverage.txt
+/coverage/
+/test-results/
+*.prof
+*.pprof
+
+# VS Code
+.vscode/
+.history/
+*.code-workspace
+
+# Extension development
+/extension/bin/
+/extension/dist/
+/extension/out/
+/extension/node_modules/
+/extension/.vscode-test/
+/extension/.vscode-test-web/
+
+node_modules/
+*.vsix
+
+# Environment configuration
+.env
+.env.*
+!.env.example
+
+# Credentials and private keys
+*.pem
+*.key
+*.pfx
+*.p12
+credentials.json
+secrets.json
+
+# XLK private materials
+/private/
+/internal-restricted/
+/confidential/
+/restricted/
+/.xlk/
+/MML/
+
+*.private
+*.secret
+*.confidential
+
+# Logs
+*.log
+/logs/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Temporary files
+*.tmp
+*.temp
+*.bak
+*.swp
+*.swo
+*~
+
+/tmp/
+/temp/
+/cache/
+.cache/
+
+# Windows
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Linux
+.directory
+.Trash-*
+
+# ========================================
+# Preserve project specifications
+# ========================================
+
+!*.nkk
+!*.nkt
+!go.mod
+!go.sum
+!LICENSE.md
+!README.md
+!CONTRIBUTING.md
+!extension/resources/*.png

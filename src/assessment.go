@@ -400,8 +400,9 @@ func assessManualRequirements(
 
 		for _, property := range section.Properties {
 
-			if section.Name == "Requirements" &&
-				property.Key == "RequiredFiles" {
+			// already checked for real up in assessRequiredFiles, dont double list it
+			if strings.EqualFold(section.Name, "Requirements") &&
+				strings.EqualFold(property.Key, "RequiredFiles") {
 
 				continue
 			}

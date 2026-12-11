@@ -73,12 +73,6 @@ function activate(context) {
             throw new Error("Save the document to a local file first.");
         }
 
-        if (path.extname(document.fileName).toLowerCase() !== ".nkk") {
-            throw new Error(
-                "NKT backend support is pending. Editor support is available."
-            );
-        }
-
         if (document.isDirty && !(await document.save())) {
             throw new Error("Unable to save the document.");
         }
@@ -327,7 +321,7 @@ function activate(context) {
         const destination = await vscode.window.showSaveDialog({
             defaultUri: vscode.Uri.file(
                 document.fileName.replace(
-                    /\.nkk$/i,
+                    /\.nk[kt]$/i,
                     "." + format.extension
                 )
             ),

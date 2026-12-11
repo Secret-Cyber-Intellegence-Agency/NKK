@@ -2,7 +2,7 @@
     "name": "nkk",
     "displayName": "NKK",
     "description": "XLK Project Assessment Format - NKK and NKT.",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "publisher": "XLK",
     "license": "SEE LICENSE IN LICENSE.md",
     "icon": "resources/NKK.png",
@@ -46,12 +46,12 @@
             {
                 "language": "nkk",
                 "scopeName": "text.nkk",
-                "path": "./syntaxes/nkk.tmLanguage.json"
+                "path": "./syntaxes/nkk.tmlanguage.json"
             },
             {
                 "language": "nkt",
                 "scopeName": "text.nkt",
-                "path": "./syntaxes/nkt.tmLanguage.json"
+                "path": "./syntaxes/nkt.tmlanguage.json"
             }
         ],
         "snippets": [

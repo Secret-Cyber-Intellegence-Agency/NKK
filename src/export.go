@@ -367,10 +367,7 @@ func FormatFile(path string) error {
 
 	var content string
 
-	if strings.HasSuffix(
-		strings.ToLower(path),
-		".nkt",
-	) {
+	if isCompact(path) {
 
 		content = FormatNKT(document)
 

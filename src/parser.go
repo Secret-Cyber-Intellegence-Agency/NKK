@@ -52,10 +52,7 @@ func ParseFile(path string) (*Document, error) {
 
 	var document *Document
 
-	if strings.HasSuffix(
-		strings.ToLower(path),
-		".nkt",
-	) {
+	if isCompact(path) {
 
 		document, err = ParseNKT(file)
 
@@ -272,11 +269,13 @@ func parseError(line int, message string) error {
 	return fmt.Errorf("line %d: %s", line, message)
 }
 
+// case doesnt matter here bc the validator already treats $project n $Project as the same section,
+// before this "$project" passed the dupe check but then "Project is missing" lmao
 func (document *Document) GetSection(name string) *Section {
 
 	for index := range document.Sections {
 
-		if document.Sections[index].Name == name {
+		if strings.EqualFold(document.Sections[index].Name, name) {
 			return &document.Sections[index]
 		}
 	}
@@ -288,7 +287,7 @@ func (section *Section) Get(key string) (string, bool) {
 
 	for _, property := range section.Properties {
 
-		if property.Key == key {
+		if strings.EqualFold(property.Key, key) {
 			return property.Value, true
 		}
 	}
