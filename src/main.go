@@ -19,7 +19,7 @@ import (
 
 const (
 	Name      = "NKK"
-	Version   = "0.1.1"
+	Version   = "0.2.0"
 	Developer = "XLK"
 	License   = "XLK 99.9 - Charlie"
 	Extension = ".nkk"

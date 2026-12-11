@@ -323,9 +323,19 @@ func assessRequiredFiles(
 			continue
 		}
 
-		path := filepath.Join(result.Root, clean)
+		// resolve symlinks first, otherwise link.txt -> /somewhere/else passed as "exists"
+		// even tho its not in the project at all. $Enforce already did this, $Requirements didnt
+		root, err := filepath.EvalSymlinks(result.Root)
 
-		info, err := os.Stat(path)
+		if err != nil {
+
+			result.Add(name, "REVIEW", err.Error())
+			continue
+		}
+
+		path, err := filepath.EvalSymlinks(
+			filepath.Join(root, clean),
+		)
 
 		if err != nil {
 
@@ -341,6 +351,26 @@ func assessRequiredFiles(
 				message,
 			)
 
+			continue
+		}
+
+		if relative, err := filepath.Rel(root, path); err != nil ||
+			!filepath.IsLocal(relative) {
+
+			result.Add(
+				name,
+				"FAIL",
+				"path resolves outside project",
+			)
+
+			continue
+		}
+
+		info, err := os.Stat(path)
+
+		if err != nil {
+
+			result.Add(name, "REVIEW", err.Error())
 			continue
 		}
 
@@ -571,7 +601,7 @@ func AssessFile(path string) error {
 		validation.Print()
 
 		return fmt.Errorf(
-			"assessment requires a valid NKK document",
+			"assessment requires a valid document",
 		)
 	}
 

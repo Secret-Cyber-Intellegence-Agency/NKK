@@ -12,6 +12,7 @@ package main
 
 import (
 	"bufio"
+	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -217,7 +218,7 @@ func Parse(reader io.Reader) (*Document, error) {
 	}
 
 	if err := scanner.Err(); err != nil {
-		return nil, err
+		return nil, scanError(err, lineNumber)
 	}
 
 	if current != nil {
@@ -293,4 +294,18 @@ func (section *Section) Get(key string) (string, bool) {
 	}
 
 	return "", false
+}
+
+// bufio just says "token too long" n gives no line, which tells u nothing.
+// the scanner dies on the line AFTER the last one it counted, so +1
+func scanError(err error, lineNumber int) error {
+
+	if errors.Is(err, bufio.ErrTooLong) {
+		return parseError(
+			lineNumber+1,
+			"line exceeds the 1 MB limit",
+		)
+	}
+
+	return err
 }

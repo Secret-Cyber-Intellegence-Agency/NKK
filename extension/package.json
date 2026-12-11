@@ -2,7 +2,7 @@
     "name": "nkk",
     "displayName": "NKK",
     "description": "XLK Project Assessment Format - NKK and NKT.",
-    "version": "0.1.1",
+    "version": "0.2.0",
     "publisher": "XLK",
     "license": "SEE LICENSE IN LICENSE.md",
     "icon": "resources/NKK.png",
@@ -76,6 +76,10 @@
             {
                 "command": "nkk.assess",
                 "title": "NKK: Assess Project"
+            },
+            {
+                "command": "nkk.enforce",
+                "title": "NKK: Enforce Project Rules"
             },
             {
                 "command": "nkk.format",

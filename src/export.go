@@ -307,7 +307,7 @@ func ExportFile(
 		validation.Print()
 
 		return fmt.Errorf(
-			"export requires a valid NKK document",
+			"export requires a valid document",
 		)
 	}
 

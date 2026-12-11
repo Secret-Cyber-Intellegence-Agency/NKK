@@ -30,7 +30,7 @@
         "declarations": {
             "patterns": [
                 {
-                    "match": "^\\s*(\\$)([A-Za-z_][A-Za-z0-9_]*)(\\s*:)",
+                    "match": "^\\s*(\\$)([A-Za-z_][A-Za-z0-9_]*)(\\s*:)(?:\\s*(\\{)\\s*$|(.*)$)",
                     "captures": {
                         "1": {
                             "name": "keyword.operator.nkk"
@@ -40,6 +40,12 @@
                         },
                         "3": {
                             "name": "punctuation.separator.nkk"
+                        },
+                        "4": {
+                            "name": "punctuation.definition.block.nkk"
+                        },
+                        "5": {
+                            "name": "string.unquoted.nkk"
                         }
                     }
                 }

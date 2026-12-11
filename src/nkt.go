@@ -219,7 +219,7 @@ func ParseNKT(reader io.Reader) (*Document, error) {
 	}
 
 	if err := scanner.Err(); err != nil {
-		return nil, err
+		return nil, scanError(err, lineNumber)
 	}
 
 	if !started {
@@ -280,10 +280,7 @@ func FormatNKT(document *Document) string {
 
 			for _, property := range section.Properties {
 
-				name := nktFieldName(
-					section.Name,
-					property.Key,
-				)
+				name, _ := flatNKTName(section, property)
 
 				fmt.Fprintf(
 					&output,
@@ -360,14 +357,35 @@ func canFlattenNKT(section Section) bool {
 
 	for _, property := range section.Properties {
 
-		if nktFieldName(
-			section.Name,
-			property.Key,
-		) == "" {
+		if _, ok := flatNKTName(section, property); !ok {
 
 			return false
 		}
 	}
 
 	return true
+}
+
+// works out what $Name a property gets when its section is written flat.
+// ParseNKT drops any unknown "$Key: value" into Project, so custom Project
+// props can go flat too, before this one $Owner: Bob made the whole Project
+// block fall back to the long form for no reason
+func flatNKTName(section Section, property Property) (string, bool) {
+
+	if name := nktFieldName(section.Name, property.Key); name != "" {
+		return name, true
+	}
+
+	// empty value cant go flat, "$Key:" w nothing after it parses as a new section.
+	// n a key that IS an nkt field (like Language) would get sent to the wrong section
+	if section.Name == "Project" &&
+		property.Value != "" &&
+		validIdentifier(property.Key) {
+
+		if _, taken := nktFields[property.Key]; !taken {
+			return property.Key, true
+		}
+	}
+
+	return "", false
 }

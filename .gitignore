@@ -46,7 +46,7 @@ coverage.txt
 *.code-workspace
 
 # Extension development
-/extension/bin/
+# extension/bin holds the shipped NKK engines, keep it tracked
 /extension/dist/
 /extension/out/
 /extension/node_modules/

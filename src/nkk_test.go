@@ -427,3 +427,242 @@ $Enforce:{
 		}
 	}
 }
+
+func TestAssessProject(t *testing.T) {
+
+	dir := t.TempDir()
+
+	path := writeTemp(t, dir, "p.nkk", `<NKK>
+$Project:{
+    Name: P
+}
+$Languages:{
+    Primary: Go, Rust
+    Secondary: ts
+}
+$Requirements:{
+    RequiredFiles: README.md, missing.txt, ../escape.txt, sub
+    Runtime: Go
+}
+$Rules:{
+    / be nice
+}
+</NKK>
+`)
+
+	writeTemp(t, dir, "README.md", "x")
+	writeTemp(t, dir, "a.go", "package a")
+	writeTemp(t, dir, "b.py", "x = 1")
+	writeTemp(t, dir, "web/c.ts", "x")
+
+	// node_modules gets skipped so this js file shouldnt count at all
+	writeTemp(t, dir, "node_modules/d.js", "x")
+
+	if err := os.MkdirAll(filepath.Join(dir, "sub"), 0755); err != nil {
+		t.Fatal(err)
+	}
+
+	document, err := ParseFile(path)
+
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	result, err := Assess(document)
+
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	got := map[string]string{}
+
+	for _, check := range result.Checks {
+		got[check.Name] = check.Status
+	}
+
+	want := map[string]string{
+		"Go":                   "PASS",
+		"TypeScript":           "PASS",
+		"Python":               "REVIEW",
+		"Primary Language":     "REVIEW",
+		"README.md":            "PASS",
+		"missing.txt":          "FAIL",
+		"../escape.txt":        "FAIL",
+		"sub":                  "FAIL",
+		"Rules":                "REVIEW",
+		"Requirements.Runtime": "REVIEW",
+	}
+
+	for name, status := range want {
+
+		if got[name] != status {
+			t.Errorf("%s: got %q, wanted %q", name, got[name], status)
+		}
+	}
+
+	if _, exists := got["JavaScript"]; exists {
+		t.Error("node_modules should be skipped")
+	}
+
+	if result.Passed() {
+		t.Error("assessment w FAIL checks shouldnt pass")
+	}
+}
+
+func TestRequiredFileSymlinkEscape(t *testing.T) {
+
+	dir := t.TempDir()
+	outside := t.TempDir()
+
+	writeTemp(t, outside, "secret.txt", "x")
+
+	if err := os.Symlink(
+		filepath.Join(outside, "secret.txt"),
+		filepath.Join(dir, "link.txt"),
+	); err != nil {
+		t.Skip("symlinks not available:", err)
+	}
+
+	path := writeTemp(t, dir, "p.nkk", `<NKK>
+$Project:{
+    Name: P
+}
+$Languages:{
+    Primary: Go
+}
+$Requirements:{
+    RequiredFiles: link.txt
+}
+$Enforce:{
+    RequiredFiles: link.txt
+}
+</NKK>
+`)
+
+	document, err := ParseFile(path)
+
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	result, err := Assess(document)
+
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// both the $Requirements check n the $Enforce check have to refuse it
+	failed := 0
+
+	for _, check := range result.Checks {
+
+		if strings.HasSuffix(check.Name, "link.txt") {
+
+			if check.Status != "FAIL" {
+				t.Errorf("%s: link outside the project got %s", check.Name, check.Status)
+			}
+
+			failed++
+		}
+	}
+
+	if failed != 2 {
+		t.Fatalf("expected 2 link.txt checks, got %d", failed)
+	}
+}
+
+func TestNKTCustomFieldsStayCompact(t *testing.T) {
+
+	document, err := ParseNKT(strings.NewReader(
+		"<NKT>\n$Name: A\n$Owner: Bob\n$Language: Go\n</NKT>\n",
+	))
+
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	output := FormatNKT(document)
+
+	for _, line := range []string{"$Name: A", "$Owner: Bob", "$Language: Go"} {
+
+		if !strings.Contains(output, line+"\n") {
+			t.Errorf("missing %q in:\n%s", line, output)
+		}
+	}
+
+	if strings.Contains(output, "$Project:") {
+		t.Errorf("Project should stay flat:\n%s", output)
+	}
+}
+
+func TestLongLineError(t *testing.T) {
+
+	long := strings.Repeat("a", 2*1024*1024)
+
+	_, err := Parse(strings.NewReader("<NKK>\n$Project:{\nName: " + long + "\n}\n</NKK>\n"))
+
+	if err == nil || !strings.Contains(err.Error(), "line 3: line exceeds the 1 MB limit") {
+		t.Errorf("NKK: wanted a line 3 size error, got %v", err)
+	}
+
+	_, err = ParseNKT(strings.NewReader("<NKT>\n$Name: " + long + "\n</NKT>\n"))
+
+	if err == nil || !strings.Contains(err.Error(), "line 2: line exceeds the 1 MB limit") {
+		t.Errorf("NKT: wanted a line 2 size error, got %v", err)
+	}
+}
+
+// fuzzers, normal go test only runs the seeds. go test -fuzz FuzzParseNKK ./src for the real thing
+func FuzzParseNKK(f *testing.F) {
+
+	f.Add(sampleNKK)
+	f.Add("<NKK>\r\n$Project:{\r\nName: x\r\n}\r\n</NKK>\r\n")
+
+	f.Fuzz(func(t *testing.T, content string) {
+
+		document, err := Parse(strings.NewReader(content))
+
+		if err != nil {
+			return
+		}
+
+		formatted := FormatDocument(document)
+
+		again, err := Parse(strings.NewReader(formatted))
+
+		if err != nil {
+			t.Fatalf("formatted output doesnt re-parse: %v\n%q", err, formatted)
+		}
+
+		if FormatDocument(again) != formatted {
+			t.Fatalf("format not stable for %q", content)
+		}
+	})
+}
+
+func FuzzParseNKT(f *testing.F) {
+
+	f.Add(sampleNKT)
+	f.Add("<NKT>\n$Name: A\n$Owner: Bob\n$Custom:\n  k: v\n  / e\n</NKT>\n")
+
+	f.Fuzz(func(t *testing.T, content string) {
+
+		document, err := ParseNKT(strings.NewReader(content))
+
+		if err != nil {
+			return
+		}
+
+		formatted := FormatNKT(document)
+
+		again, err := ParseNKT(strings.NewReader(formatted))
+
+		if err != nil {
+			t.Fatalf("formatted NKT doesnt re-parse: %v\n%q", err, formatted)
+		}
+
+		if FormatNKT(again) != formatted {
+			t.Fatalf("NKT format not stable for %q", content)
+		}
+	})
+}

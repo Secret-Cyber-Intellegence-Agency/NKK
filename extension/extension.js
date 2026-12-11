@@ -17,12 +17,21 @@ function activate(context) {
     const output = vscode.window.createOutputChannel("NKK");
     const diagnostics = vscode.languages.createDiagnosticCollection("nkk");
 
-    const executable = context.asAbsolutePath(
-        path.join(
-            "bin",
-            process.platform === "win32" ? "nkk.exe" : "nkk"
-        )
-    );
+    // one go binary per os/cpu, before this only nkk.exe shipped so linux n mac
+    // just got ENOENT on every single command
+    const binaries = {
+        "win32-x64": "nkk.exe",
+        "linux-x64": "nkk-linux-x64",
+        "linux-arm64": "nkk-linux-arm64",
+        "darwin-x64": "nkk-darwin-x64",
+        "darwin-arm64": "nkk-darwin-arm64"
+    };
+
+    const platform = `${process.platform}-${process.arch}`;
+
+    const executable = binaries[platform]
+        ? context.asAbsolutePath(path.join("bin", binaries[platform]))
+        : null;
 
     function execute(args) {
 
@@ -30,6 +39,13 @@ function activate(context) {
 
             if (!vscode.workspace.isTrusted) {
                 reject(new Error("NKK requires a trusted workspace."));
+                return;
+            }
+
+            if (!executable) {
+                reject(new Error(
+                    `No NKK engine is bundled for ${platform}.`
+                ));
                 return;
             }
 
@@ -43,6 +59,15 @@ function activate(context) {
                     maxBuffer: 8 * 1024 * 1024
                 },
                 (error, stdout, stderr) => {
+
+                    // js hands back a string code for "couldnt even start it" n a number
+                    // for "it ran n exited badly", same field, two types, classic
+                    if (error && error.code === "ENOENT") {
+                        reject(new Error(
+                            "NKK engine is missing: " + executable
+                        ));
+                        return;
+                    }
 
                     if (error && typeof error.code !== "number") {
                         reject(error);
@@ -243,6 +268,31 @@ function activate(context) {
         }
     });
 
+    register("nkk.enforce", async () => {
+
+        const document = await getDocument();
+
+        const result = await execute([
+            "enforce",
+            document.fileName
+        ]);
+
+        display(result);
+
+        if (result.success) {
+
+            vscode.window.showInformationMessage(
+                "NKK enforcement passed."
+            );
+
+        } else {
+
+            vscode.window.showErrorMessage(
+                "NKK enforcement did not pass."
+            );
+        }
+    });
+
     register("nkk.format", async () => {
 
         const document = await getDocument();
@@ -334,18 +384,23 @@ function activate(context) {
             return;
         }
 
+        // the save dialog already asked "replace it?", but the cli never overwrites,
+        // so picking an existing file just failed. now the cli prints it n we write it
         const result = await execute([
             "export",
             document.fileName,
-            format.extension,
-            destination.fsPath
+            format.extension
         ]);
 
-        display(result);
-
         if (!result.success) {
+            display(result);
             throw new Error("Document export failed.");
         }
+
+        await vscode.workspace.fs.writeFile(
+            destination,
+            Buffer.from(result.stdout, "utf8")
+        );
 
         vscode.window.showInformationMessage(
             "NKK document exported."
