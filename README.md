@@ -1,10 +1,12 @@
-# NKK — Project Assessment Format
+<p align="center">
+  <img src="extension/resources/NKK.png" alt="NKK logo" width="180">
+</p>
 
-**Developed by XLK | Version 0.2.0**
+<h1 align="center">NKK — Project Assessment Format</h1>
 
-![NKK](extension/resources/NKK.png)
+<p align="center"><strong>Developed by XLK | Version 0.2.0</strong></p>
 
-`GO` · `XLK 99.9` · `CHARLIE` · `PRIVATE DEVELOPMENT`
+<p align="center"><code>GO</code> · <code>XLK 99.9</code> · <code>CHARLIE</code> · <code>PRIVATE DEVELOPMENT</code></p>
 
 ---
 
@@ -20,14 +22,14 @@ NKK is neither a programming language nor a general-purpose scripting language. 
 
 NKK consists of two document classifications operating under the same specification.
 
-| Format | Classification | Intended Purpose |
-|---|---|---|
-| `.nkk` | Standard | Complete project specifications and assessments. |
-| `.nkt` | Compact | Smaller projects, utilities, libraries and programs. |
+| Logo | Format | Classification | Intended Purpose |
+|:---:|---|---|---|
+| <img src="extension/resources/NKK.png" alt="NKK" width="40"> | `.nkk` | Standard | Complete project specifications and assessments. |
+| <img src="extension/resources/NKT.png" alt="NKT" width="40"> | `.nkt` | Compact | Smaller projects, utilities, libraries and programs. |
 
 NKT is the compact counterpart of NKK, providing a simplified structure for projects that do not require extensive documentation.
 
-### NKK Standard
+### <img src="extension/resources/NKK.png" alt="" width="22"> NKK Standard
 
 ```text
 <NKK>
@@ -71,7 +73,7 @@ $Objectives:{
 </NKK>
 ```
 
-### NKT Compact
+### <img src="extension/resources/NKT.png" alt="" width="22"> NKT Compact
 
 ```text
 <NKT>
@@ -105,7 +107,30 @@ $Rules:
 - Dedicated NKK and NKT file identities.
 - Syntax highlighting and reusable document templates.
 
-NKT processing support remains under development.
+## Commands
+
+| Command | Purpose |
+|---|---|
+| `nkk init [file]` | Create a new `.nkk` or `.nkt` document. |
+| `nkk read <file>` | Print a document. |
+| `nkk validate <file>` | Check a document's structure and required fields. |
+| `nkk assess <file>` | Assess the project folder around a document. |
+| `nkk enforce <file>` | Run only the `$Enforce` checks; fails unless every check passes. |
+| `nkk format <file>` | Print a document in its standard layout. |
+| `nkk export <file> <md\|json\|txt\|nkk\|nkt> [destination]` | Export a document; existing files are never overwritten. |
+
+All commands accept both `.nkk` and `.nkt` documents.
+
+## Branding
+
+NKK uses one flame mark in two colors, one per format.
+
+| Mark | Color | Represents | File |
+|:---:|---|---|---|
+| <img src="extension/resources/NKK.png" alt="NKK" width="56"> | Red `#AC0000` | NKK — primary mark and `.nkk` Standard documents | `extension/resources/NKK.png` |
+| <img src="extension/resources/NKT.png" alt="NKT" width="56"> | Cyan `#00C8FF` | `.nkt` Compact documents | `extension/resources/NKT.png` |
+
+Both are 1000 × 1000 PNGs with transparent backgrounds. The Visual Studio Code extension uses the red mark as its icon and gives `.nkk` and `.nkt` files their matching file icons.
 
 ## Architecture
 
